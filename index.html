@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8FB9C9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Bony — Bienestar TEA y TDAH</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ============================================================
+   AMIGO — paleta suave de baja estimulación
+   Verde salvia / azul niebla / arena. Sin colores saturados.
+   ============================================================ */
+:root{
+  --bg:#EDF2EF;
+  --surface:#FBFCFB;
+  --surface-2:#F2F6F3;
+  --ink:#3A4744;
+  --ink-soft:#6B7A76;
+  --sage:#8FB9C9;
+  --sage-deep:#6E9DAE;
+  --moss:#A9C6A4;
+  --moss-deep:#86A981;
+  --sand:#E8DFCB;
+  --coin:#E2C275;
+  --danger:#D9A6A0;
+  --danger-deep:#C58178;
+  --radius:22px;
+  --radius-sm:16px;
+  --shadow:0 6px 22px rgba(58,71,68,.10);
+  --tap:64px;
+  --font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.app{
+  max-width:480px;margin:0 auto;min-height:100%;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  display:flex;flex-direction:column;position:relative;
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px 8px;gap:10px;
+}
+.stat-pill{
+  background:var(--surface);border-radius:999px;padding:8px 14px;
+  display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;
+  box-shadow:var(--shadow);
+}
+.stat-pill .ico{font-size:18px}
+.coin-pill{color:#9A7B2E}
+
+/* ---------- Screen system ---------- */
+.screen{display:none;flex-direction:column;flex:1;padding:0 18px 100px;animation:fade .3s ease}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}}
+
+h1,h2,h3{margin:0;line-height:1.2}
+.title{font-size:24px;font-weight:900;margin:6px 0 2px}
+.subtitle{color:var(--ink-soft);font-size:15px;margin-bottom:14px;font-weight:600}
+
+/* ---------- Home: pet ---------- */
+.pet-stage{
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:22px 18px 18px;margin-top:6px;text-align:center;position:relative;overflow:hidden;
+}
+.mood-label{font-weight:800;color:var(--ink-soft);font-size:14px;letter-spacing:.3px}
+.pet-name{font-size:20px;font-weight:900;margin-top:2px}
+.pet-wrap{display:flex;justify-content:center;margin:6px 0 4px}
+#pet{width:200px;height:200px;max-width:62vw}
+.float{animation:bob 4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.float{animation:none}}
+
+/* meters */
+.meters{display:flex;gap:12px;margin-top:10px}
+.meter{flex:1;text-align:left}
+.meter .m-top{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--ink-soft);margin-bottom:5px}
+.bar{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(58,71,68,.05)}
+.bar > i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
+.bar.well > i{background:linear-gradient(90deg,var(--moss),var(--moss-deep))}
+.bar.calm > i{background:linear-gradient(90deg,var(--sage),var(--sage-deep))}
+
+/* care actions */
+.care-row{display:flex;gap:10px;margin-top:14px}
+.care-btn{
+  flex:1;background:var(--surface);border-radius:var(--radius-sm);
+  padding:12px 6px;box-shadow:var(--shadow);font-weight:800;font-size:13px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);
+  transition:transform .12s ease;
+}
+.care-btn:active{transform:scale(.94)}
+.care-btn .ico{font-size:26px}
+
+/* big nav tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.tile{
+  background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);
+  min-height:108px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;
+  text-align:left;transition:transform .12s ease;
+}
+.tile:active{transform:scale(.97)}
+.tile .ico{font-size:32px}
+.tile .lbl{font-weight:900;font-size:17px}
+.tile.calm{background:linear-gradient(160deg,#E9F1EF,#DCEAE6)}
+.tile.games{background:linear-gradient(160deg,#EEF1E8,#E4EAD9)}
+.tile.emo{background:linear-gradient(160deg,#F2EEE6,#EBE2D2)}
+.tile.shop{background:linear-gradient(160deg,#EAF0F2,#DCE8EC)}
+
+/* ---------- Generic cards / lists ---------- */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.list-btn{
+  width:100%;text-align:left;background:var(--surface);border-radius:var(--radius-sm);
+  box-shadow:var(--shadow);padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;
+  font-weight:800;font-size:16px;transition:transform .12s ease;min-height:var(--tap);
+}
+.list-btn:active{transform:scale(.98)}
+.list-btn .ico{font-size:28px;flex-shrink:0}
+.list-btn .meta{margin-left:auto;font-size:13px;color:var(--ink-soft);font-weight:700}
+.list-btn small{display:block;font-weight:600;color:var(--ink-soft);font-size:13px;margin-top:2px}
+
+.back-btn{
+  background:var(--surface);box-shadow:var(--shadow);border-radius:999px;
+  width:46px;height:46px;font-size:22px;display:flex;align-items:center;justify-content:center;
+  margin:8px 0;font-weight:900;color:var(--sage-deep);
+}
+
+.btn{
+  background:var(--sage);color:#fff;font-weight:900;font-size:17px;
+  border-radius:var(--radius-sm);padding:16px;width:100%;box-shadow:var(--shadow);
+  transition:transform .12s ease;min-height:var(--tap);
+}
+.btn:active{transform:scale(.97)}
+.btn.moss{background:var(--moss-deep)}
+.btn.ghost{background:var(--surface);color:var(--sage-deep)}
+.btn.danger{background:var(--danger-deep)}
+.btn:disabled{opacity:.5}
+
+/* ---------- Bottom nav ---------- */
+.botnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:var(--surface);box-shadow:0 -4px 18px rgba(58,71,68,.08);
+  display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  z-index:30;
+}
+.nav-item{
+  background:none;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:11px;font-weight:800;color:var(--ink-soft);padding:6px 2px;border-radius:14px;
+}
+.nav-item .ico{font-size:24px}
+.nav-item.on{color:var(--sage-deep)}
+.nav-item.on .ico{transform:translateY(-1px)}
+
+/* ---------- Crisis floating button ---------- */
+.crisis-fab{
+  position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;
+  width:62px;height:62px;border-radius:50%;background:var(--danger-deep);color:#fff;
+  font-weight:900;font-size:11px;line-height:1.1;box-shadow:0 8px 20px rgba(197,129,120,.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+}
+.crisis-fab .ico{font-size:20px}
+
+/* ---------- Crisis overlay ---------- */
+#crisis{
+  position:fixed;inset:0;z-index:100;background:#DCE8EC;display:none;
+  flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;
+}
+#crisis.show{display:flex}
+#crisis h2{font-size:26px;margin-bottom:8px}
+#crisis p{font-size:19px;color:var(--ink-soft);font-weight:700;max-width:300px;margin:0 auto 6px}
+.breath-orb{
+  width:170px;height:170px;border-radius:50%;margin:26px 0;
+  background:radial-gradient(circle at 38% 35%,#BFE0E6,var(--sage));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;
+  box-shadow:0 0 0 0 rgba(143,185,201,.4);
+}
+.breath-orb.run{animation:breathe 11s ease-in-out infinite}
+@keyframes breathe{
+  0%{transform:scale(.72)} 36%{transform:scale(1.12)}
+  55%{transform:scale(1.12)} 100%{transform:scale(.72)}
+}
+@media (prefers-reduced-motion:reduce){.breath-orb.run{animation:none}}
+.crisis-actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;margin-top:10px}
+
+/* ---------- Breathing screen orb (calm center) ---------- */
+.cc-orb{
+  width:150px;height:150px;border-radius:50%;margin:18px auto;
+  background:radial-gradient(circle at 38% 35%,#CDE6D9,var(--moss-deep));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;
+}
+.cc-orb.run{animation:breathe 11s ease-in-out infinite}
+
+/* ---------- Emotion picker ---------- */
+.emo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.emo-card{
+  background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px 10px;text-align:center;font-weight:800;font-size:15px;transition:transform .12s ease;
+}
+.emo-card:active{transform:scale(.95)}
+.emo-card .face{font-size:46px;display:block;margin-bottom:6px}
+.emo-card.sel{outline:3px solid var(--sage);}
+
+/* ---------- Game area ---------- */
+.game-head{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+.game-q{font-size:46px;text-align:center;margin:18px 0}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{
+  background:var(--surface);border-radius:var(--radius-sm);box-shadow:var(--shadow);
+  padding:18px 8px;font-weight:800;font-size:16px;min-height:var(--tap);transition:transform .1s;
+}
+.opt:active{transform:scale(.95)}
+.opt.right{background:var(--moss);color:#fff;animation:pop .3s}
+.opt.wrong{background:var(--danger);color:#fff}
+@keyframes pop{50%{transform:scale(1.07)}}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.mcell{
+  aspect-ratio:1;border-radius:14px;background:var(--sage);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;font-size:28px;color:transparent;
+  transition:transform .15s;
+}
+.mcell.up{background:var(--surface);color:initial}
+.mcell.done{background:var(--moss);color:#fff;opacity:.65}
+.feedback{text-align:center;font-weight:900;font-size:18px;min-height:26px;margin:10px 0}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-400px)}}
+.good{color:var(--moss-deep)}.bad{color:var(--danger-deep)}
+
+/* ---------- Shop ---------- */
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shop-item{
+  background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px 8px;text-align:center;font-weight:800;
+}
+.shop-item .face{font-size:40px;display:block;margin-bottom:4px}
+.shop-item .price{color:#9A7B2E;font-weight:900;font-size:14px;margin:4px 0}
+.shop-item button{background:var(--moss-deep);color:#fff;border-radius:12px;padding:8px;width:100%;font-weight:800;font-size:13px}
+.shop-item.owned button{background:var(--surface-2);color:var(--ink-soft)}
+
+/* achievements */
+.ach{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-sm);background:var(--surface-2);margin-bottom:10px;font-weight:800}
+.ach.locked{opacity:.45}
+.ach .ico{font-size:26px}
+
+/* ---------- Therapist panel ---------- */
+.input,select,textarea{
+  width:100%;padding:14px;border-radius:var(--radius-sm);border:2px solid var(--surface-2);
+  background:var(--surface);font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px;
+}
+.input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sage)}
+.row{display:flex;gap:10px}
+.tag{display:inline-block;background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;color:var(--ink-soft);margin:2px}
+.patient-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.patient-card h3{font-size:17px;margin-bottom:4px}
+.kpi{display:flex;gap:10px;margin:10px 0}
+.kpi > div{flex:1;background:var(--surface-2);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--sage-deep)}
+.kpi span{font-size:11px;font-weight:800;color:var(--ink-soft)}
+
+/* toast */
+#toast{
+  position:fixed;bottom:150px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;font-size:14px;
+  opacity:0;transition:.3s;z-index:200;pointer-events:none;max-width:90%;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.center{text-align:center}
+.mt{margin-top:14px}
+.muted{color:var(--ink-soft);font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar" id="topbar">
+    <div class="stat-pill"><span class="ico">😊</span><span id="moodEmoji">Feliz</span></div>
+    <div class="stat-pill coin-pill"><span class="ico">🪙</span><span id="coins">0</span></div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="pet-stage">
+      <div class="mood-label" id="moodText">Bony está feliz</div>
+      <div class="pet-name">Bony</div>
+      <div class="pet-wrap"><div id="pet" class="float"></div></div>
+      <div class="meters">
+        <div class="meter">
+          <div class="m-top"><span>Bienestar</span><span id="wellTxt">80%</span></div>
+          <div class="bar well"><i id="wellBar" style="width:80%"></i></div>
+        </div>
+        <div class="meter">
+          <div class="m-top"><span>Calma</span><span id="calmTxt">80%</span></div>
+          <div class="bar calm"><i id="calmBar" style="width:80%"></i></div>
+        </div>
+      </div>
+      <div class="care-row">
+        <button class="care-btn" onclick="care('feed')"><span class="ico">🍎</span>Alimentar</button>
+        <button class="care-btn" onclick="care('play')"><span class="ico">🎈</span>Jugar</button>
+        <button class="care-btn" onclick="care('rest')"><span class="ico">😴</span>Descansar</button>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <button class="tile games" onclick="go('games')"><span class="ico">🎮</span><span class="lbl">Juegos</span></button>
+      <button class="tile calm" onclick="go('calm')"><span class="ico">🌿</span><span class="lbl">Centro de calma</span></button>
+      <button class="tile emo" onclick="go('emotions')"><span class="ico">💗</span><span class="lbl">Mis emociones</span></button>
+      <button class="tile shop" onclick="go('shop')"><span class="ico">🎁</span><span class="lbl">Recompensas</span></button>
+    </div>
+  </section>
+
+  <!-- ============ GAMES MENU ============ -->
+  <section class="screen" id="screen-games">
+    <button class="back-btn" onclick="go('home')">←</button>
+    <h1 class="title">Juegos terapéuticos</h1>
+    <p class="subtitle">Cada juego entrega monedas y mejora el bienestar de Bony.</p>
+    <button class="list-btn" onclick="startGame('emotion')"><span class="ico">🙂</span><div>Detective de emociones<small>Leé pistas y descubrí cómo se siente</small></div><span class="meta">+10🪙</span></button>
+    <button class="list-btn" onclick="startGame('face')"><span class="ico">🔍</span><div>¿Qué pasó?<small>Uní la situación con la emoción correcta</small></div><span class="meta">+10🪙</span></button>
+    <button class="list-btn" onclick="startGame('empathy')"><span class="ico">🤝</span><div>Situaciones con amigas<small>Decidí qué harías y por qué</small></div><span class="meta">+12🪙</span></button>
+    <button class="list-btn" onclick="startGame('memory')"><span class="ico">🧠</span><div>Memoria de secuencias<small>Repetí el orden de los colores</small></div><span class="meta">+14🪙</span></button>
+    <button class="list-btn" onclick="startGame('focus')"><span class="ico">🎯</span><div>Atención sostenida<small>Tocá solo cuando aparezca la señal</small></div><span class="meta">+12🪙</span></button>
+    <button class="list-btn" onclick="startGame('comm')"><span class="ico">💬</span><div>¿Qué le digo?<small>Elegí la mejor forma de expresarte</small></div><span class="meta">+12🪙</span></button>
+    <button class="list-btn" onclick="startGame('calm_game')"><span class="ico">🫧</span><div>Cazar la calma<small>Tocá las burbujas tranquilas, evitá las rojas</small></div><span class="meta">+12🪙</span></button>
+  </section>
+
+  <!-- ============ GAME PLAY ============ -->
+  <section class="screen" id="screen-play">
+    <button class="back-btn" onclick="go('games')">←</button>
+    <div class="game-head">
+      <h2 id="playTitle" class="title" style="font-size:20px"></h2>
+      <div class="stat-pill"><span class="ico">⭐</span><span id="score">0</span></div>
+    </div>
+    <div id="playArea"></div>
+    <div class="feedback" id="playFeedback"></div>
+  </section>
+
+  <!-- ============ CALM CENTER ============ -->
+  <section class="screen" id="screen-calm">
+    <button class="back-btn" onclick="go('home')">←</button>
+    <h1 class="title">Centro de calma</h1>
+    <p class="subtitle">Un espacio tranquilo para bajar la ansiedad a tu ritmo.</p>
+    <button class="list-btn" onclick="openCalm('breath')"><span class="ico">🫧</span><div>Respiración guiada<small>Inhalá, sostené y exhalá con la guía</small></div></button>
+    <button class="list-btn" onclick="openCalm('sounds')"><span class="ico">🎵</span><div>Sonidos relajantes<small>Lluvia, olas y tono suave</small></div></button>
+    <button class="list-btn" onclick="openCalm('timer')"><span class="ico">⏳</span><div>Temporizador visual<small>Mirá cómo pasa el tiempo sin prisa</small></div></button>
+    <button class="list-btn" onclick="openCalm('ground')"><span class="ico">🌳</span><div>Bajar la ansiedad<small>Ejercicio 5-4-3-2-1 de los sentidos</small></div></button>
+    <button class="list-btn" onclick="openCalm('mind')"><span class="ico">🧘</span><div>Mindfulness<small>Pausa breve de atención plena</small></div></button>
+    <div id="calmArea" class="mt"></div>
+  </section>
+
+  <!-- ============ EMOTIONS ============ -->
+  <section class="screen" id="screen-emotions">
+    <button class="back-btn" onclick="go('home')">←</button>
+    <h1 class="title">Mis emociones</h1>
+    <p class="subtitle">¿Cómo te sentís ahora? Tocá la carita que más se parece.</p>
+    <div class="emo-grid" id="emoGrid"></div>
+    <div id="emoFollow" class="mt"></div>
+    <div class="card mt" id="emoLog"></div>
+  </section>
+
+  <!-- ============ SHOP / REWARDS ============ -->
+  <section class="screen" id="screen-shop">
+    <button class="back-btn" onclick="go('home')">←</button>
+    <h1 class="title">Recompensas</h1>
+    <p class="subtitle">Ganás monedas jugando y cuidando a Bony.</p>
+
+    <h3 class="mt" style="margin-bottom:8px">Accesorios</h3>
+    <div class="shop-grid" id="shopAccessories"></div>
+
+    <h3 class="mt" style="margin-bottom:8px">Habitaciones</h3>
+    <div class="shop-grid" id="shopRooms"></div>
+
+    <h3 class="mt" style="margin-bottom:8px">Logros</h3>
+    <div id="achievements"></div>
+  </section>
+
+  <!-- ============ THERAPIST ============ -->
+  <section class="screen" id="screen-pro">
+    <button class="back-btn" onclick="go('home')">←</button>
+    <h1 class="title">Acompañante terapéutico</h1>
+    <p class="subtitle" id="proSub">Gestioná pacientes, actividades y observaciones.</p>
+    <div id="proArea"></div>
+  </section>
+
+  <!-- BOTTOM NAV -->
+  <nav class="botnav">
+    <button class="nav-item on" id="nav-home" onclick="go('home')"><span class="ico">🏠</span>Inicio</button>
+    <button class="nav-item" id="nav-games" onclick="go('games')"><span class="ico">🎮</span>Juegos</button>
+    <button class="nav-item" id="nav-calm" onclick="go('calm')"><span class="ico">🌿</span>Calma</button>
+    <button class="nav-item" id="nav-emotions" onclick="go('emotions')"><span class="ico">💗</span>Emoción</button>
+    <button class="nav-item" id="nav-pro" onclick="go('pro')"><span class="ico">🩺</span>Profesional</button>
+  </nav>
+</div>
+
+<!-- CRISIS FAB -->
+<button class="crisis-fab" onclick="openCrisis()"><span class="ico">🆘</span>Calma ya</button>
+
+<!-- CRISIS OVERLAY -->
+<div id="crisis">
+  <h2>Estás a salvo</h2>
+  <p id="crisisMsg">Respirá conmigo. No hay apuro.</p>
+  <div class="breath-orb" id="crisisOrb">Inhalá</div>
+  <div class="crisis-actions">
+    <button class="btn ghost" onclick="callCaregiver()">📞 Contactar a mi acompañante</button>
+    <button class="btn moss" onclick="closeCrisis()">Ya estoy mejor</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   AMIGO — lógica completa + almacenamiento local
+   ============================================================ */
+const KEY='amigo_state_v1';
+const DEFAULT={
+  coins:120,
+  well:80, calm:80,
+  mood:'happy',
+  owned:['hat_none'],
+  equipped:null,
+  room:'room_default',
+  ach:{},
+  emoLog:[],
+  caregiver:{name:'',phone:''},
+  stats:{gamesPlayed:0, calmSessions:0, correct:0, total:0},
+  patients:[],
+  lastTick:Date.now()
+};
+let S=load();
+
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));return r?{...structuredClone(DEFAULT),...r}:structuredClone(DEFAULT);}
+  catch(e){return structuredClone(DEFAULT);}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+
+/* ---------- Moods ---------- */
+const MOODS={
+  happy:{label:'feliz',emoji:'😊'},
+  calmM:{label:'tranquilo',emoji:'😌'},
+  sad:{label:'triste',emoji:'😢'},
+  anxious:{label:'ansioso',emoji:'😟'},
+  frustrated:{label:'frustrado',emoji:'😣'},
+  angry:{label:'enojado',emoji:'😠'}
+};
+function computeMood(){
+  const w=S.well,c=S.calm;
+  if(c<30) return 'anxious';
+  if(w<30 && c<50) return 'angry';
+  if(w<35) return 'sad';
+  if(c<50) return 'frustrated';
+  if(w>=70 && c>=70) return 'happy';
+  return 'calmM';
+}
+
+/* ---------- Pet SVG (mood-reactive face) ---------- */
+function petSVG(mood){
+  const acc={
+    hat_crown:'<g transform="translate(60,18)"><polygon points="0,22 10,4 20,18 30,4 40,22" fill="#E2C275"/><rect x="0" y="20" width="40" height="7" rx="3" fill="#E2C275"/></g>',
+    hat_flower:'<g transform="translate(118,30)"><circle r="9" fill="#D9A6A0"/><circle cx="-11" cy="0" r="7" fill="#E8C7C2"/><circle cx="11" cy="0" r="7" fill="#E8C7C2"/><circle cx="0" cy="-11" r="7" fill="#E8C7C2"/><circle cx="0" cy="11" r="7" fill="#E8C7C2"/><circle r="5" fill="#E2C275"/></g>',
+    hat_glasses:'<g stroke="#3A4744" stroke-width="3" fill="none"><circle cx="78" cy="92" r="16"/><circle cx="122" cy="92" r="16"/><line x1="94" y1="90" x2="106" y2="90"/></g>'
+  };
+  let eyes, mouth, color='#A9C6A4';
+  switch(mood){
+    case 'happy': eyes='<circle cx="78" cy="92" r="9"/><circle cx="122" cy="92" r="9"/>'; mouth='<path d="M76 120 Q100 142 124 120" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/>'; break;
+    case 'calmM': color='#9FC6CE'; eyes='<path d="M70 92 Q78 86 86 92" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M114 92 Q122 86 130 92" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/>'; mouth='<path d="M82 122 Q100 132 118 122" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/>'; break;
+    case 'sad': color='#AEB9C9'; eyes='<circle cx="78" cy="94" r="9"/><circle cx="122" cy="94" r="9"/><path d="M78 104 q-2 10 -2 14" stroke="#8FB9C9" stroke-width="4" fill="none" stroke-linecap="round"/>'; mouth='<path d="M78 132 Q100 116 122 132" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/>'; break;
+    case 'anxious': color='#C9C3D6'; eyes='<circle cx="78" cy="92" r="11"/><circle cx="122" cy="92" r="11"/><circle cx="78" cy="92" r="4" fill="#3A4744"/><circle cx="122" cy="92" r="4" fill="#3A4744"/>'; mouth='<path d="M82 126 q18 -8 36 0" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 124 l4 6 m6 -6 l4 6 m6 -6 l4 6" stroke="#3A4744" stroke-width="3" fill="none"/>'; break;
+    case 'frustrated': color='#D6C7B0'; eyes='<line x1="66" y1="86" x2="88" y2="92" stroke="#3A4744" stroke-width="5" stroke-linecap="round"/><line x1="134" y1="86" x2="112" y2="92" stroke="#3A4744" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="96" r="6"/><circle cx="122" cy="96" r="6"/>'; mouth='<path d="M80 130 h40" stroke="#3A4744" stroke-width="5" stroke-linecap="round"/>'; break;
+    case 'angry': color='#D9A6A0'; eyes='<line x1="64" y1="84" x2="90" y2="94" stroke="#3A4744" stroke-width="6" stroke-linecap="round"/><line x1="136" y1="84" x2="110" y2="94" stroke="#3A4744" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="100" r="6"/><circle cx="120" cy="100" r="6"/>'; mouth='<path d="M80 134 Q100 122 120 134" stroke="#3A4744" stroke-width="5" fill="none" stroke-linecap="round"/>'; break;
+  }
+  const accessory = (S.equipped && acc[S.equipped]) ? acc[S.equipped] : '';
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <ellipse cx="100" cy="185" rx="58" ry="9" fill="rgba(58,71,68,.08)"/>
+    <path d="M100 38 C150 38 170 80 170 120 C170 165 138 182 100 182 C62 182 30 165 30 120 C30 80 50 38 100 38Z" fill="${color}"/>
+    <ellipse cx="100" cy="118" rx="48" ry="42" fill="#FBFCFB" opacity=".55"/>
+    <g fill="#3A4744">${eyes}</g>
+    ${mouth}
+    <circle cx="64" cy="116" r="8" fill="#E8C7C2" opacity=".55"/>
+    <circle cx="136" cy="116" r="8" fill="#E8C7C2" opacity=".55"/>
+    ${accessory}
+  </svg>`;
+}
+
+/* ---------- Render ---------- */
+function clamp(n){return Math.max(0,Math.min(100,Math.round(n)));}
+function render(){
+  S.well=clamp(S.well); S.calm=clamp(S.calm);
+  S.mood=computeMood();
+  const m=MOODS[S.mood];
+  document.getElementById('pet').innerHTML=petSVG(S.mood);
+  document.getElementById('moodText').textContent='Bony está '+m.label;
+  document.getElementById('moodEmoji').textContent=m.label.charAt(0).toUpperCase()+m.label.slice(1);
+  document.querySelector('#topbar .stat-pill .ico').textContent=m.emoji;
+  document.getElementById('coins').textContent=S.coins;
+  document.getElementById('wellBar').style.width=S.well+'%';
+  document.getElementById('calmBar').style.width=S.calm+'%';
+  document.getElementById('wellTxt').textContent=S.well+'%';
+  document.getElementById('calmTxt').textContent=S.calm+'%';
+  save();
+}
+
+/* ---------- Navigation ---------- */
+function go(name){
+  if(typeof clearGameTimers==='function')clearGameTimers();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('on'));
+  const nav=document.getElementById('nav-'+name); if(nav)nav.classList.add('on');
+  window.scrollTo(0,0);
+  if(name==='emotions')renderEmotions();
+  if(name==='shop')renderShop();
+  if(name==='pro')renderPro();
+  if(name==='calm')document.getElementById('calmArea').innerHTML='';
+}
+
+/* ---------- Care actions ---------- */
+function care(type){
+  if(type==='feed'){S.well+=10;S.calm+=2;toast('🍎 ¡Rico! Bony está más fuerte.');}
+  if(type==='play'){S.well+=6;S.calm+=8;toast('🎈 ¡Qué divertido jugar juntos!');}
+  if(type==='rest'){S.calm+=12;S.well+=3;toast('😴 Bony descansó. Se siente tranquilo.');}
+  S.coins+=2; render();
+}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ============================================================
+   GAMES
+   ============================================================ */
+let game={type:null,score:0,round:0,maxRounds:6,data:null};
+const FACES={alegre:'😄',triste:'😢',enojada:'😠',asustada:'😨',sorprendida:'😲',tranquila:'😌',ansiosa:'😰',aburrida:'😒',orgullosa:'😊',avergonzada:'😳',decepcionada:'😞',celosa:'😤'};
+
+let gameTimers=[];
+function clearGameTimers(){gameTimers.forEach(t=>{clearTimeout(t);clearInterval(t);});gameTimers=[];}
+
+function startGame(type){
+  clearGameTimers();
+  // Mazo barajado por partida: evita que se repitan preguntas
+  const banks={emotion:EMO_CLUES,face:SCENES,empathy:EMPATHY_CASES,comm:COMM_CASES};
+  let deck=null, rounds;
+  if(type==='memory'){rounds=1;}
+  else if(type==='focus'||type==='calm_game'){rounds=6;}
+  else{deck=shuffle(banks[type]); rounds=deck.length;}
+  game={type,score:0,round:0,maxRounds:rounds,deck,data:null};
+  document.getElementById('score').textContent='0';
+  document.getElementById('playFeedback').textContent='';
+  const titles={emotion:'Detective de emociones',face:'¿Qué pasó?',empathy:'Situaciones con amigas',memory:'Memoria de secuencias',focus:'Atención sostenida',comm:'¿Qué le digo?',calm_game:'Cazar la calma'};
+  document.getElementById('playTitle').textContent=titles[type];
+  go('play');
+  if(type==='memory')sequenceGame();
+  else if(type==='focus')focusGame();
+  else if(type==='calm_game')bubbleGame();
+  else nextRound();
+}
+
+function feedback(ok,msg){
+  const f=document.getElementById('playFeedback');
+  if(!f)return;
+  f.textContent=msg; f.className='feedback '+(ok?'good':'bad');
+  S.stats.total++; if(ok){S.stats.correct++;}
+}
+
+/* ---- Detective de emociones: pistas de contexto + matices ---- */
+const EMO_CLUES=[
+  {clue:'Sofía sacó la mejor nota del curso después de estudiar muchísimo. Sonríe y quiere contárselo a todos.',ans:'orgullosa',opts:['orgullosa','sorprendida','celosa']},
+  {clue:'A Mateo se le cayó la bandeja y todos lo miraron. Le arden las mejillas y baja la cabeza.',ans:'avergonzada',opts:['avergonzada','enojada','aburrida']},
+  {clue:'Le habían prometido ir al cine, pero al final se suspendió. Suspira y guarda su abrigo.',ans:'decepcionada',opts:['decepcionada','asustada','tranquila']},
+  {clue:'Su mejor amiga se sentó con otra chica y se rió de un chiste que ella no escuchó.',ans:'celosa',opts:['celosa','alegre','sorprendida']},
+  {clue:'La maestra dijo que mañana hay un examen sorpresa muy difícil. Le sudan las manos.',ans:'ansiosa',opts:['ansiosa','orgullosa','aburrida']},
+  {clue:'Lleva una hora esperando en una sala sin nada que hacer. Mira el reloj una y otra vez.',ans:'aburrida',opts:['aburrida','asustada','alegre']},
+  {clue:'Abrió la puerta y todos gritaron "¡sorpresa!" con una torta. No se lo esperaba para nada.',ans:'sorprendida',opts:['sorprendida','triste','celosa']},
+  {clue:'Terminó de armar sola un rompecabezas enorme que parecía imposible. Mira su obra y sonríe.',ans:'orgullosa',opts:['orgullosa','avergonzada','ansiosa']}
+];
+
+/* ---- ¿Qué pasó?: situación → emoción (con distractores plausibles) ---- */
+const SCENES=[
+  {s:'Tu equipo perdió el partido por un solo punto en el último segundo.',e:'decepcionada',opts:['decepcionada','sorprendida','tranquila']},
+  {s:'Te enteraste de que tu prima viene a quedarse todo el fin de semana.',e:'alegre',opts:['alegre','aburrida','asustada']},
+  {s:'Alguien leyó tu diario privado sin permiso.',e:'enojada',opts:['enojada','tranquila','orgullosa']},
+  {s:'Tenés que hablar frente a toda la clase en cinco minutos.',e:'ansiosa',opts:['ansiosa','aburrida','alegre']},
+  {s:'Rompiste sin querer la taza favorita de tu mamá.',e:'avergonzada',opts:['avergonzada','celosa','sorprendida']},
+  {s:'Estás leyendo tu libro favorito bajo una manta con chocolate caliente.',e:'tranquila',opts:['tranquila','enojada','asustada']}
+];
+
+/* ---- Situaciones con amigas (empatía) ---- */
+const EMPATHY_CASES=[
+  {s:'Tu amiga te cuenta un secreto importante y te pide que no se lo digas a nadie.',opts:['Lo guardo, porque confió en mí','Se lo cuento a otra amiga','Lo subo al grupo de chat'],ok:0,why:'Guardar un secreto cuida la confianza de tu amiga.'},
+  {s:'En un trabajo en grupo, una compañera tímida no se anima a opinar.',opts:['Le pregunto qué piensa, así participa','Hago todo yo y la ignoro','Le digo que no sirve para nada'],ok:0,why:'Invitar a participar la hace sentir parte del grupo.'},
+  {s:'Ves que se ríen de un chico nuevo por cómo habla.',opts:['Me acerco y lo trato bien','Me río con los demás','Miro y no hago nada'],ok:0,why:'Acompañar a quien la pasa mal es ser una buena amiga.'},
+  {s:'Tu amiga está muy nerviosa antes de una prueba de danza.',opts:['Le digo que respire y que confío en ella','Le digo que seguro se equivoca','Le cuento lo nerviosa que estoy yo'],ok:0,why:'Apoyar con calma ayuda más que asustar.'},
+  {s:'Ganaste un premio y tu amiga, que también participó, quedó afuera.',opts:['Le digo que jugó muy bien y la valoro','Le muestro el premio todo el tiempo','Le digo que yo soy mejor'],ok:0,why:'Ser amable en la victoria cuida la amistad.'}
+];
+
+/* ---- ¿Qué le digo? (comunicación) ---- */
+const COMM_CASES=[
+  {s:'Estás muy enojada porque tu hermano agarró tus cosas sin pedir.',opts:['Me molesta que uses mis cosas sin permiso, avisame antes','¡Sos lo peor, te odio!','(le rompo algo a él)'],ok:0,why:'Decir lo que sentís sin agredir te hace escuchar mejor.'},
+  {s:'No entendés la consigna y la clase ya avanzó.',opts:['Profe, ¿me lo puede explicar de nuevo, por favor?','(me quedo callada y me frustro)','(digo que la clase es aburrida)'],ok:0,why:'Pedir ayuda es de personas valientes, no debilidad.'},
+  {s:'Querés sumarte a un grupo que ya está jugando.',opts:['Hola, ¿puedo jugar con ustedes?','(me meto sin avisar)','(me quedo mirando enojada)'],ok:0,why:'Preguntar con amabilidad abre más puertas.'},
+  {s:'Una amiga te lastimó con un comentario.',opts:['Me dolió lo que dijiste, ¿podemos hablarlo?','(no le hablo nunca más)','(le digo algo peor para herirla)'],ok:0,why:'Nombrar lo que dolió permite arreglar las cosas.'},
+  {s:'Estás abrumada por el ruido en una fiesta.',opts:['Necesito un ratito en un lugar tranquilo','(aguanto hasta explotar)','(me voy sin avisar a nadie)'],ok:0,why:'Pedir una pausa cuida tu calma antes de la crisis.'}
+];
+
+function nextRound(){
+  if(game.round>=game.maxRounds){return endGame();}
+  const idx=game.round; // índice en el mazo barajado
+  game.round++;
+  const area=document.getElementById('playArea');
+  const t=game.type;
+
+  if(t==='emotion'){
+    const q=game.deck[idx];
+    const opts=shuffle(q.opts);
+    area.innerHTML=`<p class="center muted">Pista ${game.round} de ${game.maxRounds}</p>
+      <div class="card" style="font-size:16px;font-weight:700;line-height:1.45">🕵️ ${q.clue}</div>
+      <p class="center" style="font-weight:800;margin:10px 0">¿Cómo se siente?</p>
+      <div class="opt-grid">${opts.map(o=>`<button class="opt" onclick="answer('${o}','${q.ans}')">${FACES[o]} ${cap(o)}</button>`).join('')}</div>`;
+  }
+
+  if(t==='face'){
+    const sc=game.deck[idx];
+    const opts=shuffle(sc.opts);
+    area.innerHTML=`<p class="center muted">Situación ${game.round} de ${game.maxRounds}</p>
+      <div class="card center" style="font-size:17px;font-weight:800;line-height:1.4">${sc.s}</div>
+      <p class="center" style="font-weight:800;margin:10px 0">¿Qué emoción encaja mejor?</p>
+      <div class="opt-grid">${opts.map(o=>`<button class="opt" onclick="answer('${o}','${sc.e}')">${FACES[o]} ${cap(o)}</button>`).join('')}</div>`;
+  }
+
+  if(t==='empathy'){
+    const c=game.deck[idx];
+    game._why=c.why;
+    const order=shuffle(c.opts.map((_,i)=>i));
+    area.innerHTML=`<p class="center muted">Situación ${game.round} de ${game.maxRounds}</p>
+      <div class="card center" style="font-size:16px;font-weight:800;line-height:1.4">🤝 ${c.s}</div>
+      <p class="center" style="font-weight:800;margin:10px 0">¿Qué harías?</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+      ${order.map(i=>`<button class="opt" style="font-size:15px;text-align:left;padding:14px" onclick="answerWhy('${i===c.ok?'OK':'NO'}')">${c.opts[i]}</button>`).join('')}</div>`;
+  }
+
+  if(t==='comm'){
+    const c=game.deck[idx];
+    game._why=c.why;
+    const order=shuffle(c.opts.map((_,i)=>i));
+    area.innerHTML=`<p class="center muted">Momento ${game.round} de ${game.maxRounds}</p>
+      <div class="card center" style="font-size:16px;font-weight:800;line-height:1.4">💬 ${c.s}</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      ${order.map(i=>`<button class="opt" style="font-size:15px;text-align:left;padding:14px" onclick="answerWhy('${i===c.ok?'OK':'NO'}')">${c.opts[i]}</button>`).join('')}</div>`;
+  }
+}
+
+function answer(chosen,correct){
+  const ok=chosen===correct;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  event.target.classList.add(ok?'right':'wrong');
+  if(ok){game.score++;document.getElementById('score').textContent=game.score;feedback(true,'¡Exacto! 🎉');}
+  else{feedback(false,'Mirá de nuevo las pistas 💛');}
+  setTimeout(nextRound,1300);
+}
+
+/* empathy/comm: muestra el porqué tras responder */
+function answerWhy(chosen){
+  const ok=chosen==='OK';
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  event.target.classList.add(ok?'right':'wrong');
+  if(ok){game.score++;document.getElementById('score').textContent=game.score;}
+  S.stats.total++; if(ok)S.stats.correct++;
+  const f=document.getElementById('playFeedback');
+  f.className='feedback '+(ok?'good':'bad');
+  f.textContent=(ok?'¡Muy buena elección! ':'Pensemos juntas. ')+game._why;
+  setTimeout(nextRound,2400);
+}
+
+/* ---- Memoria de secuencias (estilo Simón) ---- */
+function sequenceGame(){
+  const colors=[{id:0,c:'#A9C6A4'},{id:1,c:'#8FB9C9'},{id:2,c:'#E2C275'},{id:3,c:'#D9A6A0'}];
+  let seq=[],input=[],level=0,showing=false;
+  const area=document.getElementById('playArea');
+  area.innerHTML=`<p class="center muted" id="seqMsg">Mirá la secuencia y repetila</p>
+    <p class="center" style="font-weight:900;font-size:18px" id="seqLevel">Nivel 1</p>
+    <div class="opt-grid" style="gap:14px;margin-top:14px" id="seqPad">
+    ${colors.map(c=>`<button class="opt" data-id="${c.id}" style="min-height:90px;background:${c.c};opacity:.55"></button>`).join('')}</div>`;
+  const pads=[...area.querySelectorAll('#seqPad button')];
+
+  function flash(i){return new Promise(res=>{const p=pads[i];p.style.opacity='1';p.style.transform='scale(1.05)';setTimeout(()=>{p.style.opacity='.55';p.style.transform='scale(1)';setTimeout(res,180);},420);});}
+  async function play(){showing=true;document.getElementById('seqMsg').textContent='Observá…';for(const i of seq){await flash(i);}document.getElementById('seqMsg').textContent='¡Tu turno!';showing=false;}
+  function next(){level++;input=[];seq.push(Math.floor(Math.random()*4));document.getElementById('seqLevel').textContent='Nivel '+level;setTimeout(play,600);}
+
+  pads.forEach(p=>p.onclick=()=>{
+    if(showing)return;
+    const id=+p.dataset.id;input.push(id);
+    p.style.opacity='1';setTimeout(()=>p.style.opacity='.55',180);
+    const k=input.length-1;
+    if(input[k]!==seq[k]){
+      feedback(false,'¡Casi! Llegaste al nivel '+level);
+      game.score=Math.max(0,level-1);
+      return setTimeout(endGame,1200);
+    }
+    if(input.length===seq.length){
+      game.score=level;document.getElementById('score').textContent=level;
+      if(level>=8){feedback(true,'¡Memoria increíble! 🧠');return setTimeout(endGame,1200);}
+      feedback(true,'¡Bien! Va más larga…');next();
+    }
+  });
+  next();
+}
+
+/* ---- Atención sostenida: go / no-go ---- */
+function focusGame(){
+  let hits=0,misses=0,shown=0,active=false,timer=null;
+  const area=document.getElementById('playArea');
+  area.innerHTML=`<p class="center muted">Tocá <b>SOLO</b> cuando aparezca la 🦋 mariposa. ¡No toques las 🐝 abejas!</p>
+    <div class="card center" id="focusStage" style="min-height:160px;display:flex;align-items:center;justify-content:center;font-size:80px;cursor:pointer">👀</div>
+    <p class="center muted mt" id="focusInfo">Aciertos: 0 · Errores: 0</p>`;
+  const stage=document.getElementById('focusStage');
+  function update(){const el=document.getElementById('focusInfo');if(el)el.textContent=`Aciertos: ${hits} · Errores: ${misses}`;}
+  function spawn(){
+    if(!document.getElementById('focusStage')){clearTimeout(timer);return;}
+    if(shown>=14){clearTimeout(timer);finish();return;}
+    shown++;
+    const isTarget=Math.random()<0.55;
+    active=isTarget;
+    stage.textContent=isTarget?'🦋':'🐝';
+    stage.style.background=isTarget?'#EEF6EE':'#FBEDEB';
+    timer=setTimeout(()=>{
+      if(isTarget && active){misses++;feedback(false,'Se escapó una mariposa 🦋');update();}
+      stage.textContent='⬜';stage.style.background='';
+      active=false;
+      timer=setTimeout(spawn, 500+Math.random()*600);gameTimers.push(timer);
+    },900);
+    gameTimers.push(timer);
+  }
+  stage.onclick=()=>{
+    if(active){hits++;active=false;stage.textContent='✅';stage.style.background='#EEF6EE';feedback(true,'¡Bien! 🦋');update();}
+    else if(stage.textContent==='🐝'){misses++;stage.textContent='❌';feedback(false,'Esa era una abeja 🐝');update();}
+  };
+  function finish(){game.score=Math.max(0,hits-misses);endGame();}
+  gameTimers.push(setTimeout(spawn,800));
+}
+
+/* ---- Cazar la calma: burbujas (autorregulación + inhibición) ---- */
+function bubbleGame(){
+  let score=0,time=25,running=true;
+  const area=document.getElementById('playArea');
+  area.innerHTML=`<div class="game-head" style="margin:0"><span class="muted" id="bTime">⏱️ 25s</span><span class="muted">Tocá 🫧 azules · evitá 🔴</span></div>
+    <div id="bField" style="position:relative;height:340px;background:linear-gradient(180deg,#EAF1F2,#DCEAE6);border-radius:var(--radius);overflow:hidden;margin-top:10px"></div>`;
+  const field=document.getElementById('bField');
+  const clock=setInterval(()=>{time--;const tt=document.getElementById('bTime');if(!tt){clearInterval(clock);clearInterval(spawner);return;}tt.textContent='⏱️ '+time+'s';if(time<=0){running=false;clearInterval(clock);clearInterval(spawner);game.score=score;endGame();}},1000);
+  const spawner=setInterval(()=>{
+    if(!running)return;
+    const bad=Math.random()<0.3;
+    const b=document.createElement('button');
+    b.textContent=bad?'🔴':'🫧';
+    b.style.cssText=`position:absolute;left:${5+Math.random()*80}%;font-size:${34+Math.random()*16}px;background:none;border:none;animation:rise 3.2s linear forwards;bottom:-50px`;
+    b.onclick=()=>{
+      if(!running)return;
+      if(bad){score=Math.max(0,score-1);feedback(false,'¡Esa no! Respirá 🔴');}
+      else{score++;document.getElementById('score').textContent=score;feedback(true,'🫧 +1 calma');}
+      b.remove();
+    };
+    field.appendChild(b);
+    setTimeout(()=>b.remove(),3300);
+  },650);
+  gameTimers.push(clock,spawner);
+  document.getElementById('score').textContent='0';
+}
+
+function endGame(){
+  const rewards={emotion:10,face:10,empathy:12,memory:14,focus:12,comm:12,calm_game:12};
+  const base=rewards[game.type]||10;
+  const earned=base+game.score*2;
+  S.coins+=earned; S.well+=8; S.calm+=5; S.stats.gamesPlayed++;
+  checkAchievements();
+  document.getElementById('playArea').innerHTML=
+    `<div class="card center"><div style="font-size:48px">🌟</div>
+     <h2 style="margin:8px 0">¡Terminaste!</h2>
+     <p class="muted">Aciertos: <b>${game.score}</b></p>
+     <p style="font-weight:900;color:#9A7B2E;font-size:20px;margin:8px 0">+${earned} 🪙</p>
+     <button class="btn moss mt" onclick="startGame('${game.type}')">Jugar otra vez</button>
+     <button class="btn ghost mt" onclick="go('games')">Otros juegos</button></div>`;
+  document.getElementById('playFeedback').textContent='';
+  render();
+}
+
+/* helpers */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pickOthers(arr,not,n){return shuffle(arr.filter(x=>x!==not)).slice(0,n);}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ============================================================
+   CALM CENTER
+   ============================================================ */
+let calmTimer=null, audioCtx=null, soundNodes=[];
+function stopCalm(){if(calmTimer){clearInterval(calmTimer);calmTimer=null;}stopSound();}
+function openCalm(type){
+  stopCalm();
+  const a=document.getElementById('calmArea');
+  if(type==='breath'){
+    a.innerHTML=`<div class="card center"><h3>Respiración guiada</h3>
+      <div class="cc-orb run" id="ccOrb">Inhalá</div>
+      <p class="muted" id="ccPhase">Seguí el círculo: crece al inhalar, baja al exhalar.</p>
+      <button class="btn moss mt" onclick="finishCalm()">Listo, me siento mejor</button></div>`;
+    runBreathCycle('ccOrb','ccPhase');
+  }
+  if(type==='sounds'){
+    a.innerHTML=`<div class="card center"><h3>Sonidos relajantes</h3>
+      <p class="muted">Elegí un sonido suave. Tocá de nuevo para detener.</p>
+      <div class="row mt"><button class="btn ghost" onclick="playSound('rain',this)">🌧️ Lluvia</button>
+      <button class="btn ghost" onclick="playSound('waves',this)">🌊 Olas</button></div>
+      <button class="btn ghost mt" onclick="playSound('tone',this)">🔔 Tono suave</button>
+      <button class="btn moss mt" onclick="finishCalm()">Terminar</button></div>`;
+  }
+  if(type==='timer'){
+    a.innerHTML=`<div class="card center"><h3>Temporizador visual</h3>
+      <p class="muted">¿Cuánto querés esperar con calma?</p>
+      <div class="row mt"><button class="btn ghost" onclick="visualTimer(60)">1 min</button>
+      <button class="btn ghost" onclick="visualTimer(180)">3 min</button>
+      <button class="btn ghost" onclick="visualTimer(300)">5 min</button></div>
+      <div id="vtArea" class="mt"></div></div>`;
+  }
+  if(type==='ground'){
+    const steps=['👀 Nombrá 5 cosas que podés VER','✋ Tocá 4 cosas que podés SENTIR','👂 Escuchá 3 SONIDOS a tu alrededor','👃 Buscá 2 OLORES','👅 Pensá en 1 SABOR que te guste'];
+    a.innerHTML=`<div class="card"><h3 class="center">Bajar la ansiedad · 5-4-3-2-1</h3>
+      <div id="groundStep" class="center" style="font-size:20px;font-weight:800;margin:18px 0">${steps[0]}</div>
+      <button class="btn moss" id="groundNext">Siguiente</button></div>`;
+    let i=0;
+    document.getElementById('groundNext').onclick=()=>{
+      i++;
+      if(i<steps.length){document.getElementById('groundStep').textContent=steps[i];if(i===steps.length-1)document.getElementById('groundNext').textContent='Terminar';}
+      else{finishCalm();}
+    };
+  }
+  if(type==='mind'){
+    a.innerHTML=`<div class="card center"><h3>Mindfulness</h3>
+      <p style="font-size:17px;font-weight:700;margin:14px 0" id="mindMsg">Cerrá los ojos un momento…</p>
+      <div class="cc-orb run">🧘</div>
+      <button class="btn moss mt" onclick="finishCalm()">Terminé mi pausa</button></div>`;
+    const msgs=['Sentí cómo entra el aire por tu nariz.','Notá tus pies apoyados en el suelo.','No hay nada que resolver ahora mismo.','Estás haciendo un buen trabajo.'];
+    let i=0;calmTimer=setInterval(()=>{i=(i+1)%msgs.length;document.getElementById('mindMsg').textContent=msgs[i];},4000);
+  }
+}
+function runBreathCycle(orbId,phaseId){
+  const orb=document.getElementById(orbId);
+  const phases=[['Inhalá',4000],['Sostené',2500],['Exhalá',4500]];
+  let i=0;
+  function step(){if(!document.getElementById(orbId))return;orb.textContent=phases[i][0];const t=phases[i][1];i=(i+1)%phases.length;calmTimer=setTimeout(step,t);}
+  step();
+}
+function visualTimer(sec){
+  const area=document.getElementById('vtArea');
+  area.innerHTML=`<div class="bar calm" style="height:22px"><i id="vtBar" style="width:0%"></i></div>
+    <p class="center mt" style="font-weight:800" id="vtTxt">${fmt(sec)}</p>`;
+  let left=sec;const total=sec;
+  if(calmTimer)clearInterval(calmTimer);
+  calmTimer=setInterval(()=>{
+    left--;document.getElementById('vtBar').style.width=((total-left)/total*100)+'%';
+    document.getElementById('vtTxt').textContent=fmt(left);
+    if(left<=0){clearInterval(calmTimer);document.getElementById('vtTxt').textContent='¡Listo! 🌿';finishCalm();}
+  },1000);
+}
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x;}
+function finishCalm(){stopCalm();S.calm+=15;S.well+=4;S.stats.calmSessions++;checkAchievements();render();toast('🌿 Bony se siente más tranquilo. +5🪙');S.coins+=5;save();document.getElementById('calmArea').innerHTML='';}
+
+/* WebAudio relaxing sounds */
+function ensureAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
+function stopSound(){soundNodes.forEach(n=>{try{n.stop?n.stop():n.disconnect();}catch(e){}});soundNodes=[];document.querySelectorAll('#calmArea .btn.ghost').forEach(b=>b.style.outline='');}
+function playSound(kind,btn){
+  ensureAudio();
+  if(btn && btn.dataset.on==='1'){stopSound();btn.dataset.on='';return;}
+  stopSound();
+  const t=audioCtx.currentTime;
+  if(kind==='tone'){
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=210;g.gain.value=0.06;o.connect(g);g.connect(audioCtx.destination);o.start();
+    soundNodes=[o,g];
+  } else {
+    // filtered noise for rain / waves
+    const bufferSize=2*audioCtx.sampleRate;
+    const buf=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate);
+    const data=buf.getChannelData(0);for(let i=0;i<bufferSize;i++)data[i]=Math.random()*2-1;
+    const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+    const flt=audioCtx.createBiquadFilter();flt.type='lowpass';
+    const g=audioCtx.createGain();
+    if(kind==='rain'){flt.frequency.value=1400;g.gain.value=0.10;}
+    else{flt.frequency.value=550;g.gain.value=0.14;
+      const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+      lfo.frequency.value=0.18;lg.gain.value=0.08;lfo.connect(lg);lg.connect(g.gain);lfo.start();soundNodes.push(lfo);
+    }
+    src.connect(flt);flt.connect(g);g.connect(audioCtx.destination);src.start();
+    soundNodes.push(src,flt,g);
+  }
+  if(btn){btn.dataset.on='1';btn.style.outline='3px solid var(--moss)';}
+}
+
+/* ============================================================
+   EMOTIONS
+   ============================================================ */
+const EMOS=[
+  {k:'feliz',f:'😄'},{k:'tranquila',f:'😌'},{k:'triste',f:'😢'},
+  {k:'ansiosa',f:'😰'},{k:'frustrada',f:'😣'},{k:'enojada',f:'😠'}
+];
+function renderEmotions(){
+  document.getElementById('emoGrid').innerHTML=EMOS.map(e=>
+    `<button class="emo-card" onclick="pickEmotion('${e.k}')"><span class="face">${e.f}</span>${cap(e.k)}</button>`).join('');
+  document.getElementById('emoFollow').innerHTML='';
+  renderEmoLog();
+}
+function pickEmotion(k){
+  document.querySelectorAll('.emo-card').forEach(c=>c.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+  const tips={
+    feliz:'¡Qué lindo! Disfrutá este momento. ¿Querés contarle a Bony jugando?',
+    tranquila:'Genial. Guardá esta sensación para cuando la necesites.',
+    triste:'Está bien sentirse triste. ¿Querés respirar un poco en el Centro de calma?',
+    ansiosa:'Vamos a bajar esa ansiedad juntas. Probá la respiración guiada.',
+    frustrada:'Respirá. Lo difícil pasa. ¿Hacemos un ejercicio de calma?',
+    enojada:'El enojo se puede calmar. Tocá "Calma ya" o vamos al Centro de calma.'
+  };
+  const needsCalm=['triste','ansiosa','frustrada','enojada'].includes(k);
+  document.getElementById('emoFollow').innerHTML=
+    `<div class="card"><p style="font-weight:800;font-size:16px">${tips[k]}</p>
+     ${needsCalm?'<button class="btn moss mt" onclick="go(\'calm\')">Ir al Centro de calma</button>':'<button class="btn moss mt" onclick="go(\'games\')">Jugar con Bony</button>'}</div>`;
+  S.emoLog.unshift({k,t:Date.now()});
+  S.emoLog=S.emoLog.slice(0,30);
+  S.coins+=3; checkAchievements(); save(); toast('💛 Gracias por contar cómo te sentís. +3🪙'); renderEmoLog();
+}
+function renderEmoLog(){
+  const el=document.getElementById('emoLog');
+  if(!S.emoLog.length){el.innerHTML='<p class="muted center">Acá vas a ver tu registro de emociones.</p>';return;}
+  el.innerHTML='<h3 style="margin-bottom:8px">Tu registro reciente</h3>'+
+    S.emoLog.slice(0,8).map(e=>{
+      const f=(EMOS.find(x=>x.k===e.k)||{f:'🙂'}).f;
+      const d=new Date(e.t);
+      return `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:700"><span style="font-size:22px">${f}</span>${cap(e.k)}<span class="meta" style="margin-left:auto;color:var(--ink-soft);font-weight:600">${d.toLocaleDateString('es-AR')} ${d.getHours()}:${('0'+d.getMinutes()).slice(-2)}</span></div>`;
+    }).join('');
+}
+
+/* ============================================================
+   SHOP / REWARDS
+   ============================================================ */
+const ACCESSORIES=[
+  {id:'hat_crown',name:'Corona',face:'👑',price:60},
+  {id:'hat_flower',name:'Flor',face:'🌸',price:40},
+  {id:'hat_glasses',name:'Lentes',face:'🤓',price:50}
+];
+const ROOMS=[
+  {id:'room_default',name:'Hogar',face:'🏠',price:0},
+  {id:'room_garden',name:'Jardín',face:'🌷',price:80},
+  {id:'room_space',name:'Estrellas',face:'🌌',price:120},
+  {id:'room_beach',name:'Playa',face:'🏖️',price:100}
+];
+function renderShop(){
+  document.getElementById('shopAccessories').innerHTML=ACCESSORIES.map(it=>{
+    const owned=S.owned.includes(it.id);const eq=S.equipped===it.id;
+    return `<div class="shop-item ${owned?'owned':''}"><span class="face">${it.face}</span>${it.name}
+      <div class="price">${owned?'Tenés':it.price+' 🪙'}</div>
+      <button onclick="${owned?`equip('${it.id}')`:`buy('acc','${it.id}')`}">${owned?(eq?'✓ Puesto':'Poner'):'Comprar'}</button></div>`;
+  }).join('');
+  document.getElementById('shopRooms').innerHTML=ROOMS.map(it=>{
+    const owned=it.price===0||S.owned.includes(it.id);const eq=S.room===it.id;
+    return `<div class="shop-item ${owned?'owned':''}"><span class="face">${it.face}</span>${it.name}
+      <div class="price">${owned?'Tenés':it.price+' 🪙'}</div>
+      <button onclick="${owned?`setRoom('${it.id}')`:`buy('room','${it.id}')`}">${owned?(eq?'✓ Activa':'Usar'):'Comprar'}</button></div>`;
+  }).join('');
+  renderAchievements();
+}
+function buy(kind,id){
+  const list=kind==='acc'?ACCESSORIES:ROOMS;
+  const it=list.find(x=>x.id===id);
+  if(S.coins<it.price){toast('Te faltan monedas. ¡Jugá un poco más! 🪙');return;}
+  S.coins-=it.price;S.owned.push(id);
+  if(kind==='acc')S.equipped=id;else S.room=id;
+  checkAchievements();render();renderShop();toast('🎉 ¡Desbloqueaste '+it.name+'!');
+}
+function equip(id){S.equipped=(S.equipped===id?null:id);render();renderShop();}
+function setRoom(id){S.room=id;save();renderShop();toast('🏡 Habitación cambiada');}
+
+/* ============================================================
+   ACHIEVEMENTS
+   ============================================================ */
+const ACHS=[
+  {id:'first_game',name:'Primer juego',ico:'🎮',test:s=>s.stats.gamesPlayed>=1},
+  {id:'five_games',name:'5 juegos jugados',ico:'🏆',test:s=>s.stats.gamesPlayed>=5},
+  {id:'calm_master',name:'3 pausas de calma',ico:'🌿',test:s=>s.stats.calmSessions>=3},
+  {id:'emotion_aware',name:'Registraste 5 emociones',ico:'💗',test:s=>s.emoLog.length>=5},
+  {id:'rich',name:'Juntaste 200 monedas',ico:'🪙',test:s=>s.coins>=200},
+  {id:'stylish',name:'Vestiste a Bony',ico:'👑',test:s=>!!s.equipped}
+];
+function checkAchievements(){
+  let newly=[];
+  ACHS.forEach(a=>{if(!S.ach[a.id]&&a.test(S)){S.ach[a.id]=Date.now();newly.push(a);}});
+  if(newly.length){S.coins+=newly.length*10;toast('🏅 ¡Logro: '+newly[0].name+'! +10🪙');}
+  save();
+}
+function renderAchievements(){
+  document.getElementById('achievements').innerHTML=ACHS.map(a=>{
+    const got=!!S.ach[a.id];
+    return `<div class="ach ${got?'':'locked'}"><span class="ico">${got?a.ico:'🔒'}</span>${a.name}${got?' ✓':''}</div>`;
+  }).join('');
+}
+
+/* ============================================================
+   CRISIS MODE
+   ============================================================ */
+let crisisTimer=null;
+function openCrisis(){
+  const c=document.getElementById('crisis');c.classList.add('show');
+  const orb=document.getElementById('crisisOrb');orb.classList.add('run');
+  const phases=[['Inhalá',4000],['Sostené',2500],['Exhalá',4500]];
+  const msgs=['Respirá conmigo. No hay apuro.','Esto va a pasar. Estás a salvo.','Soltá los hombros. Estás bien.'];
+  let i=0,mi=0;
+  function step(){if(!c.classList.contains('show'))return;orb.textContent=phases[i][0];const t=phases[i][1];i=(i+1)%phases.length;if(i===0){mi=(mi+1)%msgs.length;document.getElementById('crisisMsg').textContent=msgs[mi];}crisisTimer=setTimeout(step,t);}
+  step();
+}
+function closeCrisis(){document.getElementById('crisis').classList.remove('show');if(crisisTimer)clearTimeout(crisisTimer);S.calm+=20;render();toast('💙 Me alegra que estés mejor.');}
+function callCaregiver(){
+  if(S.caregiver.phone){window.location.href='tel:'+S.caregiver.phone;}
+  else{toast('Configurá el contacto en el panel profesional 🩺');}
+}
+
+/* ============================================================
+   THERAPIST PANEL
+   ============================================================ */
+function renderPro(){
+  const a=document.getElementById('proArea');
+  const acts=['Reconocer emociones','Respiración guiada','Juego de empatía','Memoria y atención','Registro emocional diario','Ejercicio 5-4-3-2-1'];
+  a.innerHTML=`
+   <div class="card">
+     <h3>Contacto del acompañante</h3>
+     <p class="muted">Se usa en el botón "Calma ya" del Modo crisis.</p>
+     <input class="input mt" id="cgName" placeholder="Nombre" value="${S.caregiver.name||''}">
+     <input class="input" id="cgPhone" type="tel" placeholder="Teléfono (ej: +5491122334455)" value="${S.caregiver.phone||''}">
+     <button class="btn moss" onclick="saveCaregiver()">Guardar contacto</button>
+   </div>
+
+   <div class="card">
+     <h3>Registrar paciente</h3>
+     <input class="input mt" id="pName" placeholder="Nombre del paciente">
+     <div class="row"><input class="input" id="pAge" type="number" placeholder="Edad" style="flex:1">
+     <select id="pDx" style="flex:2"><option value="TEA">TEA</option><option value="TDAH">TDAH</option><option value="TEA + TDAH">TEA + TDAH</option></select></div>
+     <button class="btn" onclick="addPatient()">Agregar paciente</button>
+   </div>
+
+   <div class="card">
+     <h3>Estadísticas globales</h3>
+     <div class="kpi">
+       <div><b>${S.stats.gamesPlayed}</b><span>Juegos</span></div>
+       <div><b>${S.stats.calmSessions}</b><span>Calma</span></div>
+       <div><b>${S.stats.total?Math.round(S.stats.correct/S.stats.total*100):0}%</b><span>Aciertos</span></div>
+     </div>
+     <p class="muted">Emociones registradas: ${S.emoLog.length} · Monedas: ${S.coins}</p>
+   </div>
+
+   <h3 style="margin:4px 0 8px">Pacientes (${S.patients.length})</h3>
+   <div id="patientList"></div>`;
+  renderPatients(acts);
+}
+function saveCaregiver(){
+  S.caregiver.name=document.getElementById('cgName').value.trim();
+  S.caregiver.phone=document.getElementById('cgPhone').value.trim();
+  save();toast('✅ Contacto guardado');
+}
+function addPatient(){
+  const name=document.getElementById('pName').value.trim();
+  if(!name){toast('Escribí un nombre');return;}
+  S.patients.push({id:Date.now(),name,age:document.getElementById('pAge').value,dx:document.getElementById('pDx').value,activities:[],notes:[]});
+  save();renderPro();toast('✅ Paciente agregado');
+}
+function renderPatients(acts){
+  const el=document.getElementById('patientList');
+  if(!S.patients.length){el.innerHTML='<p class="muted center">Todavía no hay pacientes registrados.</p>';return;}
+  el.innerHTML=S.patients.map(p=>`
+    <div class="patient-card">
+      <h3>${p.name} <span class="muted" style="font-size:13px">· ${p.age||'?'} años · ${p.dx}</span></h3>
+      <div>${p.activities.map(x=>`<span class="tag">✓ ${x}</span>`).join('')||'<span class="muted">Sin actividades asignadas</span>'}</div>
+      <select id="act-${p.id}" class="mt">${acts.map(x=>`<option>${x}</option>`).join('')}</select>
+      <button class="btn ghost" onclick="assignAct(${p.id})">Asignar actividad</button>
+      <textarea id="note-${p.id}" placeholder="Observación clínica..." rows="2" class="mt"></textarea>
+      <button class="btn ghost" onclick="addNote(${p.id})">Guardar observación</button>
+      ${p.notes.length?'<div class="mt">'+p.notes.map(n=>`<div style="font-size:13px;padding:6px 0;border-top:1px solid var(--surface-2)"><b>${new Date(n.t).toLocaleDateString('es-AR')}:</b> ${n.txt}</div>`).join('')+'</div>':''}
+    </div>`).join('');
+}
+function assignAct(id){
+  const p=S.patients.find(x=>x.id===id);const v=document.getElementById('act-'+id).value;
+  if(!p.activities.includes(v))p.activities.push(v);
+  save();renderPro();toast('📋 Actividad asignada');
+}
+function addNote(id){
+  const p=S.patients.find(x=>x.id===id);const txt=document.getElementById('note-'+id).value.trim();
+  if(!txt)return;p.notes.unshift({t:Date.now(),txt});save();renderPro();toast('📝 Observación guardada');
+}
+
+/* ============================================================
+   PASSIVE DECAY (Pou-like) — meters drop slowly over time
+   ============================================================ */
+function applyDecay(){
+  const now=Date.now();const mins=(now-(S.lastTick||now))/60000;
+  if(mins>1){
+    S.well-=Math.min(20,mins*0.05);
+    S.calm-=Math.min(20,mins*0.04);
+    S.lastTick=now;
+  }
+  render();
+}
+setInterval(()=>{S.well-=0.4;S.calm-=0.3;S.lastTick=Date.now();render();},60000);
+
+/* ---------- Boot ---------- */
+applyDecay();
+render();
+
+/* ---------- Service worker for PWA ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
